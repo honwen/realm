@@ -135,7 +135,7 @@ FLAGS:
 
 OPTIONS:
   -c, --config <path>               use config file
-  -l, --listen <address>            listen address with -r, or repeat -L [ip]:port/host:port for TCP and UDP
+  -l, --listen <address>            listen address with -r, or repeat -L [tcp://|udp://][ip]:port/host:port (default TCP and UDP)
   -r, --remote <address>            remote address
   -x, --through <address>           send through ip or address
   -i, --interface <device>          send through interface
@@ -185,6 +185,13 @@ Omitting the listen IP binds to `0.0.0.0`. Repeat the option for multiple rules.
 ```shell
 realm -L=:5300/9.9.9.11:9953
 realm -L=127.0.0.1:30000/example.com:12345 -L=127.0.0.1:40000/example.com:23456
+```
+
+Prefix a rule with `tcp://` or `udp://` to select one protocol. The two protocols
+can share a listen port and forward to different destinations.
+
+```shell
+realm -L=tcp://127.0.0.1:30000/example.com:12345 -L=udp://127.0.0.1:30000/example.com:23456
 ```
 
 Start with config file:

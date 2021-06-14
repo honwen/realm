@@ -14,7 +14,7 @@ pub fn add_flags(app: Command) -> Command {
             .short('h')
             .long("help")
             .help("show help")
-            .action(ArgAction::SetTrue)
+            .action(ArgAction::Help)
             .display_order(0),
         Arg::new("version")
             .short('v')
@@ -81,7 +81,7 @@ pub fn add_options(app: Command) -> Command {
             .long("listen")
             .action(ArgAction::Append)
             .conflicts_with("config")
-            .help("listen address with -r, or repeat -L [ip]:port/host:port for TCP and UDP")
+            .help("listen address with -r, or repeat -L [tcp://|udp://][ip]:port/host:port (default TCP and UDP)")
             .value_name("address")
             .display_order(1),
         Arg::new("remote")
