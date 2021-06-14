@@ -135,7 +135,7 @@ FLAGS:
 
 OPTIONS:
   -c, --config <path>               use config file
-  -l, --listen <address>            listen address
+  -l, --listen <address>            listen address with -r, or repeat -L [ip]:port/host:port for TCP and UDP
   -r, --remote <address>            remote address
   -x, --through <address>           send through ip or address
   -i, --interface <device>          send through interface
@@ -177,6 +177,14 @@ Start from command line arguments:
 
 ```shell
 realm -l 0.0.0.0:5000 -r 1.1.1.1:443
+```
+
+Use `-L` or `--listen` with a complete relay rule to forward both TCP and UDP.
+Omitting the listen IP binds to `0.0.0.0`. Repeat the option for multiple rules.
+
+```shell
+realm -L=:5300/9.9.9.11:9953
+realm -L=127.0.0.1:30000/example.com:12345 -L=127.0.0.1:40000/example.com:23456
 ```
 
 Start with config file:

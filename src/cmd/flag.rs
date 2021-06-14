@@ -77,8 +77,11 @@ pub fn add_options(app: Command) -> Command {
             .display_order(0),
         Arg::new("local")
             .short('l')
+            .visible_short_alias('L')
             .long("listen")
-            .help("listen address")
+            .action(ArgAction::Append)
+            .conflicts_with("config")
+            .help("listen address with -r, or repeat -L [ip]:port/host:port for TCP and UDP")
             .value_name("address")
             .display_order(1),
         Arg::new("remote")

@@ -205,6 +205,12 @@ impl Config for EndpointConf {
     fn from_cmd_args(matches: &clap::ArgMatches) -> Self {
         let listen = matches.get_one("local").cloned().unwrap();
         let remote = matches.get_one("remote").cloned().unwrap();
+        Self::from_cmd_addresses(matches, listen, remote)
+    }
+}
+
+impl EndpointConf {
+    pub(crate) fn from_cmd_addresses(matches: &clap::ArgMatches, listen: String, remote: String) -> Self {
         let through = matches.get_one("through").cloned();
         let interface = matches.get_one("interface").cloned();
         let listen_interface = matches.get_one("listen_interface").cloned();

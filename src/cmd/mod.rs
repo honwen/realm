@@ -16,7 +16,7 @@ mod flag;
 #[allow(clippy::large_enum_variant)]
 pub enum CmdInput {
     Config(String, CmdOverride),
-    Endpoint(EndpointConf, CmdOverride),
+    Endpoints(Vec<EndpointConf>, CmdOverride),
     None,
 }
 
@@ -58,10 +58,48 @@ pub fn scan() -> CmdInput {
     };
 
     // start
-    handle_matches(matches)
+    let endpoints =
+        parse_endpoints(&matches).unwrap_or_else(|err| app2.error(clap::error::ErrorKind::ValueValidation, err).exit());
+    handle_matches(matches, endpoints)
 }
 
-fn handle_matches(matches: ArgMatches) -> CmdInput {
+fn parse_endpoints(matches: &ArgMatches) -> Result<Vec<EndpointConf>, String> {
+    let Some(mut locals) = matches.get_many::<String>("local") else {
+        return Ok(Vec::new());
+    };
+    if matches.contains_id("remote") {
+        if locals.len() != 1 || locals.any(|s| s.contains('/')) {
+            return Err("use -r with a single listen address, or specify the remote in each -L rule".into());
+        }
+        return Ok(vec![EndpointConf::from_cmd_args(matches)]);
+    }
+
+    locals.map(|rule| parse_relay(rule, matches)).collect()
+}
+
+fn parse_relay(rule: &str, matches: &ArgMatches) -> Result<EndpointConf, String> {
+    let invalid = || format!("invalid relay '{rule}', expected [ip]:port/host:port");
+    let (listen, remote) = rule.split_once('/').ok_or_else(invalid)?;
+    let listen = if listen.starts_with(':') {
+        format!("0.0.0.0{listen}")
+    } else {
+        listen.to_owned()
+    };
+    let (host, port) = remote.rsplit_once(':').ok_or_else(invalid)?;
+    if listen.parse::<std::net::SocketAddr>().is_err()
+        || host.is_empty()
+        || host.contains('/')
+        || port.parse::<u16>().is_err()
+    {
+        return Err(invalid());
+    }
+
+    let mut ep = EndpointConf::from_cmd_addresses(matches, listen, remote.to_owned());
+    ep.network.use_udp = Some(true);
+    Ok(ep)
+}
+
+fn handle_matches(matches: ArgMatches, endpoints: Vec<EndpointConf>) -> CmdInput {
     #[cfg(unix)]
     if matches.get_flag("daemon") {
         realm_syscall::daemonize("realm is running in the background");
@@ -119,9 +157,8 @@ fn handle_matches(matches: ArgMatches) -> CmdInput {
         return CmdInput::Config(config, opts);
     }
 
-    if matches.contains_id("local") && matches.contains_id("remote") {
-        let ep = EndpointConf::from_cmd_args(&matches);
-        return CmdInput::Endpoint(ep, opts);
+    if !endpoints.is_empty() {
+        return CmdInput::Endpoints(endpoints, opts);
     }
 
     CmdInput::None
