@@ -29,6 +29,12 @@ A simple, high performance relay server written in rust.
 
 Realm can be run in a container with OCI (like Docker, Podman, Kubernetes, etc), see guides [here](readme.container.md).
 
+Images built from this fork also accept space-separated rules in `ARGS` when no command arguments are given.
+
+```shell
+docker run -p 6666:6666 -p 6666:6666/udp -e ARGS='-L=:6666/8.8.8.8:53' chenhw2/realm
+```
+
 ## Build
 
 Install rust toolchain with [rustup](https://rustup.rs/):

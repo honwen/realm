@@ -4,8 +4,8 @@ use realm_core::endpoint::{BindOpts, ConnectOpts};
 use super::Config;
 use crate::consts::{TCP_TIMEOUT, UDP_TIMEOUT};
 use crate::consts::{TCP_KEEPALIVE, TCP_KEEPALIVE_PROBE};
-use crate::consts::PROXY_PROTOCOL_VERSION;
-use crate::consts::PROXY_PROTOCOL_TIMEOUT;
+#[cfg(feature = "proxy")]
+use crate::consts::{PROXY_PROTOCOL_VERSION, PROXY_PROTOCOL_TIMEOUT};
 
 #[derive(Serialize, Debug, Deserialize, Clone, Copy, Default)]
 pub struct NetConf {

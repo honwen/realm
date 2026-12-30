@@ -17,8 +17,8 @@ env:
 jobs:
   build:
     runs-on: >-
-      ${{  
-        contains(matrix.target, 'apple') && 'macos-latest' ||
+      ${{
+        contains(matrix.target, 'apple') && 'macos-15-intel' ||
         contains(matrix.target, 'msvc') && 'windows-latest' ||
         'ubuntu-22.04'
       }}

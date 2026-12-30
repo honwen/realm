@@ -1,5 +1,17 @@
 /target
 /debug
+/build/release
+/build/target
+/build/install
+/build/*.sha256
+/dev
+/*.log
+/debian/*.log
+/*.json
+/restart.sh
+/udp_echo_server.py
+/.idea
+/.devcontainer
 .DS_Store
 .vscode
 .helix
